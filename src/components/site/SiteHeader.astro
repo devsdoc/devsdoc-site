@@ -1,0 +1,101 @@
+---
+import { caseStudies } from '../../data/company';
+import BookButton from './BookButton.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Float over a dark hero (homepage) instead of taking its own space */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+
+const links = [
+  { href: '/#services', label: 'Services' },
+  ...(caseStudies.length ? [{ href: '/#work', label: 'Work' }] : []),
+  { href: '/#process', label: 'How we work' },
+  { href: '/#pricing', label: 'Pricing' },
+  { href: '/about', label: 'About' },
+];
+---
+
+<header class:list={["site-header", { "site-header--overlay": overlay }]}>
+  <div class="container site-header__bar">
+    <a href="/" class="site-header__logo" aria-label="DevsDoc home">
+      <img src="/dd-logo.png" alt="DevsDoc" width="155" height="30" />
+    </a>
+    <nav aria-label="Main" class="site-header__nav">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <BookButton label="Book a call" size="sm" class="site-header__cta" />
+      <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <span class="icon-open"><Icon name="menu" size={24} /></span>
+        <span class="icon-close"><Icon name="close" size={24} /></span>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="mobile-menu" hidden>
+    <nav aria-label="Mobile" class="container">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+      <BookButton class="mobile-menu__cta" />
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.site-header__toggle');
+  const menu = document.getElementById('mobile-menu');
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menu.hidden = !open;
+    };
+    toggle.addEventListener('click', () => setOpen(menu.hidden));
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-header { position: relative; z-index: 10; color: var(--on-ink); background: var(--ink); }
+  .site-header--overlay { position: absolute; top: 0; left: 0; right: 0; background: transparent; }
+  .site-header__bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 22px; padding-bottom: 22px; }
+  .site-header__logo img { height: 30px; width: auto; }
+  .site-header__nav ul { display: flex; gap: 32px; font-size: 15px; font-weight: 500; }
+  .site-header__nav a { color: #c9d2e3; text-decoration: none; padding: 10px 0; }
+  .site-header__nav a:hover { color: #fff; }
+  .site-header__actions { display: flex; align-items: center; gap: 12px; }
+  .site-header__toggle {
+    display: none; width: 44px; height: 44px; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--line-dark-2); border-radius: 12px; color: var(--on-ink); cursor: pointer;
+  }
+  .site-header__toggle .icon-close { display: none; }
+  .site-header__toggle[aria-expanded='true'] .icon-open { display: none; }
+  .site-header__toggle[aria-expanded='true'] .icon-close { display: block; }
+
+  .mobile-menu { border-top: 1px solid var(--line-dark); background: var(--ink); padding: 16px 0 28px; }
+  .mobile-menu ul { display: flex; flex-direction: column; margin-bottom: 20px; }
+  .mobile-menu li a {
+    display: block; padding: 14px 0; font-size: 18px; font-weight: 500; color: var(--on-ink);
+    text-decoration: none; border-bottom: 1px solid var(--line-dark);
+  }
+  .mobile-menu :global(.mobile-menu__cta) { width: 100%; }
+
+  @media (max-width: 900px) {
+    .site-header__nav { display: none; }
+    .site-header__toggle { display: inline-flex; }
+  }
+  @media (max-width: 480px) {
+    .site-header__actions :global(.site-header__cta) { display: none; }
+  }
+</style>

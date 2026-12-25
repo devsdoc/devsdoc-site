@@ -1,0 +1,89 @@
+---
+import { processSteps, guarantees } from '../../data/company';
+import Icon from '../site/Icon.astro';
+
+// Where each step sits on an eight-week project timeline (percent of the track).
+const spans = [
+  { start: 0, width: 4 },
+  { start: 1, width: 12 },
+  { start: 13, width: 72 },
+  { start: 85, width: 15 },
+];
+---
+
+<section id="process" class="section process" aria-labelledby="process-title">
+  <div class="container">
+    <div class="head" data-reveal>
+      <h2 id="process-title" class="display">No black box. You see progress every week.</h2>
+    </div>
+
+    <div class="plan" data-reveal>
+      <div class="plan__axis" aria-hidden="true">
+        <span></span>
+        <div class="plan__weeks">
+          {Array.from({ length: 8 }, (_, i) => <span>Week {i + 1}</span>)}
+          <span>After</span>
+        </div>
+      </div>
+      <ol>
+        {processSteps.map((s, i) => (
+          <li class="step">
+            <div class="step__text">
+              <span class="step__when">{s.when}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+            <div class="step__track" aria-hidden="true">
+              <span
+                class:list={['step__bar', { 'step__bar--open': i === processSteps.length - 1 }]}
+                style={`left:${spans[i]?.start ?? 0}%; width:${spans[i]?.width ?? 10}%; --i:${i}`}
+              />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    {guarantees.length > 0 && (
+      <div class="promise" data-reveal>
+        <h3>What every client gets, in writing</h3>
+        <ul>
+          {guarantees.map((g) => <li><Icon name="check" size={18} stroke="#8c9bff" strokeWidth={2.4} />{g}</li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .process { background: var(--ink); color: var(--on-ink); }
+  .plan__axis, .step { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 48px; }
+  .plan__weeks { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); font-family: var(--font-mono); font-size: 12px; color: #8791a3; }
+  .plan__weeks span { padding: 0 0 12px 8px; border-left: 1px solid var(--line-dark); }
+  .step { border-top: 1px solid var(--line-dark); align-items: stretch; }
+  .step__text { padding: 28px 0; display: flex; flex-direction: column; gap: 8px; }
+  .step__when { font-family: var(--font-mono); font-size: 13px; color: #8c9bff; }
+  .step h3 { font-family: var(--font-display); font-weight: 500; font-size: 24px; letter-spacing: -0.015em; }
+  .step p { font-size: 15px; line-height: 1.65; color: var(--on-ink-2); }
+  .step__track { position: relative; min-height: 56px; background-image: linear-gradient(90deg, var(--line-dark) 1px, transparent 1px); background-size: calc(100% / 9) 100%; }
+  .step__bar { position: absolute; top: 50%; height: 20px; margin-top: -10px; border-radius: 6px; background: var(--cobalt); transform-origin: left; }
+  .step__bar--open { background: linear-gradient(90deg, #8c9bff, rgba(140, 155, 255, 0)); }
+  :global(.studio.has-motion) .plan .step__bar { transform: scaleX(0); transition: transform .9s cubic-bezier(.3, .8, .2, 1); transition-delay: calc(var(--i) * .25s + .2s); }
+  :global(.studio.has-motion) .plan.is-in .step__bar { transform: scaleX(1); }
+
+  .promise { margin-top: 72px; border-top: 1px solid var(--line-dark); padding-top: 40px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px 48px; }
+  .promise h3 { font-family: var(--font-display); font-weight: 500; font-size: 24px; }
+  .promise ul { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; }
+  .promise li { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+  .promise li :global(svg) { flex-shrink: 0; }
+
+  @media (max-width: 960px) {
+    .plan__axis { display: none; }
+    .step { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .step__text { padding-bottom: 4px; }
+    .step__track { min-height: 40px; background-image: none; }
+    .step__bar { height: 8px; margin-top: -4px; }
+    .promise { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+  }
+  @media (max-width: 560px) { .promise ul { grid-template-columns: minmax(0, 1fr); } }
+</style>

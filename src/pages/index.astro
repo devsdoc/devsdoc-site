@@ -1,82 +1,56 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
-import Services from '../components/Services.astro';
-import About from '../components/About.astro';
-import Counter from '../components/Counter.astro';
-import ChooseUs from '../components/ChooseUs.astro';
-import Skill from '../components/Skill.astro';
-import Testimonial from '../components/Testimonial.astro';
-import Team from '../components/Team.astro';
-import FAQ from '../components/FAQ.astro';
-import CTA from '../components/CTA.astro';
-import Footer from '../components/Footer.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Hero from '../components/studio/Hero.astro';
+import ClientStrip from '../components/home/ClientStrip.astro';
+import Services from '../components/studio/Services.astro';
+import CaseStudies from '../components/home/CaseStudies.astro';
+import Process from '../components/studio/Process.astro';
+import Pricing from '../components/studio/Pricing.astro';
+import Faq from '../components/studio/Faq.astro';
+import Cta from '../components/studio/Cta.astro';
+import { services, company } from '../data/company';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: company.url }],
+    },
+    {
+      '@type': 'ItemList',
+      name: 'DevsDoc services',
+      itemListElement: services.map((s, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Service',
+          name: s.title,
+          description: s.summary,
+          provider: { '@type': 'Organization', name: company.name, url: company.url },
+          areaServed: ['GB', 'US'],
+        },
+      })),
+    },
+  ],
+};
 ---
 
-<BaseLayout 
-  title="Web Development Services | Mobile Apps & AI Solutions - DevsDoc"
-  description="Transform ideas into powerful software. Expert web & mobile app development, AI solutions, and cloud infrastructure. 150+ projects delivered. Get started today."
-  keywords="web development services, mobile app development, custom software development, data engineering, AI solutions, cloud computing, DevOps services, software consulting, React development, Node.js development"
+<SiteLayout
+  title="DevsDoc | AI MVP Development, AI Features & App Rescue (UK & US)"
+  description="AI-native product studio. Launch an MVP in weeks, add AI to your product, or rescue an app struggling in production. Senior engineers, fixed scope, UK & US hours."
+  keywords="AI MVP development, AI product studio, LLM integration, AI agents development, app rescue, vibe coded app fix, dedicated development team, software development UK, software development agency US"
   canonical="https://devsdoc.com/"
 >
-  <Navbar />
   <Hero />
+  <ClientStrip />
   <Services />
-  <About />
-  <Counter />
-  <ChooseUs />
-  <Skill />
-  <Testimonial />
-  <Team />
-  <FAQ />
-  
-  <!-- Breadcrumb Schema -->
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://devsdoc.com"
-      }
-    ]
-  })} />
-  
-  <!-- FAQ Schema -->
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What services does DevsDoc offer?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "We offer comprehensive software development services including web application development using modern frameworks like React, Node.js, and Python; mobile app development for native iOS, Android, and cross-platform solutions; data engineering & AI strategy including data pipelines, AI implementation, and analytics solutions; and cloud & DevOps services including cloud migration, CI/CD pipelines, and infrastructure automation."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What technologies and frameworks do you use?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "We use modern, industry-standard technologies including React, Vue.js, Angular, Next.js, TypeScript for frontend; Node.js, Python (Django, Flask), Ruby, .NET for backend; React Native, Flutter, Swift, Kotlin for mobile; AWS, Azure, Google Cloud Platform for cloud; PostgreSQL, MongoDB, MySQL, Redis for databases; and Docker, Kubernetes, Jenkins, GitHub Actions for DevOps."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Do you provide ongoing support and maintenance?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes! We offer comprehensive support and maintenance services including 24/7 support for critical issues, regular updates with security patches and feature enhancements, performance monitoring and optimization, scalability management as your business grows, and dedicated technical support channels. Support packages are customizable based on your needs."
-        }
-      }
-    ]
-  })} />
-  
-  <CTA />
-  <Footer />
-</BaseLayout>
+  <CaseStudies />
+  <Process />
+  <Pricing />
+  <Faq />
+  <Cta />
+
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</SiteLayout>
+

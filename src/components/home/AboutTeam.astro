@@ -1,0 +1,81 @@
+---
+import { testimonials, team, stats } from '../../data/company';
+import Icon from '../site/Icon.astro';
+
+const quote = testimonials[0];
+const avatarFills = ['#0a0f1c', '#1b2540', '#2e3a57', '#4a5568'];
+const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+---
+
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="container about">
+    {quote ? (
+      <figure class="about__main">
+        <Icon name="quote" size={48} strokeWidth={1.6} />
+        <blockquote class="about__quote">{quote.quote}</blockquote>
+        <figcaption class="about__author">
+          {quote.photo && <img src={quote.photo} alt="" width="56" height="56" loading="lazy" />}
+          <div>
+            <div class="about__name">{quote.name}</div>
+            <div class="about__role">
+              {quote.role},{' '}
+              {quote.companyUrl ? <a href={quote.companyUrl} rel="noopener" target="_blank">{quote.company}</a> : quote.company}
+            </div>
+          </div>
+        </figcaption>
+        <h2 id="about-title" class="visually-hidden">What our clients say</h2>
+      </figure>
+    ) : (
+      <div class="about__main">
+        <span class="eyebrow">Who we are</span>
+        <h2 id="about-title" class="h2">Senior engineers. Straight answers.</h2>
+        <p class="lead">
+          For {stats.yearsExperience}+ years we've helped founders and growing companies build new products, scale existing
+          ones and fix what's holding them back. You talk directly to the people building your product, never a
+          layer of account managers.
+        </p>
+        <a class="btn btn--outline" href="/about" style="align-self: flex-start">More about us</a>
+      </div>
+    )}
+
+    <div class="team">
+      <h3 class="h3">The people you'll work with</h3>
+      <ul class="team__list">
+        {team.map((m, i) => (
+          <li>
+            {m.photo ? (
+              <img class="team__avatar" src={m.photo} alt="" width="48" height="48" loading="lazy" />
+            ) : (
+              <span class="team__avatar" style={`background:${avatarFills[i % avatarFills.length]}`} aria-hidden="true">{initials(m.name)}</span>
+            )}
+            <div>
+              <div class="team__name">{m.name}</div>
+              <div class="team__role">{m.role}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
+  .about__main { flex: 3 1 520px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 24px; }
+  .about__quote { font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 34px); line-height: 1.3; letter-spacing: -0.01em; }
+  .about__author { display: flex; align-items: center; gap: 16px; }
+  .about__author img { border-radius: 50%; object-fit: cover; }
+  .about__name { font-weight: 600; }
+  .about__role { font-size: 14px; color: var(--muted); }
+
+  .team { flex: 2 1 340px; min-width: 0; background: var(--mist); border-radius: var(--radius-card); padding: 36px; display: flex; flex-direction: column; gap: 20px; }
+  .team__list { display: flex; flex-direction: column; gap: 14px; }
+  .team__list li { display: flex; align-items: center; gap: 14px; }
+  .team__avatar {
+    width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 700; color: #fff; font-size: 16px;
+  }
+  .team__name { font-weight: 600; }
+  .team__role { font-size: 14px; color: var(--muted); }
+</style>

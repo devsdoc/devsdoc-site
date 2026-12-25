@@ -1,0 +1,146 @@
+---
+// Template for the capability pages (/web-application, /mobile-application, /data-engineering, /cloud-devops)
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PageHero from '../studio/PageHero.astro';
+import Stack from '../studio/Stack.astro';
+import Process from '../studio/Process.astro';
+import Cta from '../studio/Cta.astro';
+import BookButton from './BookButton.astro';
+import Icon from './Icon.astro';
+import { company, services } from '../../data/company';
+import { capabilities, type Capability } from '../../data/capabilities';
+
+interface Props {
+  capability: Capability;
+}
+const { capability: c } = Astro.props;
+const url = `${company.url}/${c.slug}`;
+const related = c.related.map((id) => services.find((s) => s.id === id)).filter((s) => s !== undefined);
+const others = Object.values(capabilities).filter((o) => o.slug !== c.slug);
+const layers = {
+  'web-application': 'web',
+  'mobile-application': 'mobile',
+  'data-engineering': 'data',
+  'cloud-devops': 'cloud',
+} as const;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: c.name,
+  description: c.seo.description,
+  url,
+  provider: { '@type': 'Organization', name: company.name, url: company.url },
+  areaServed: ['GB', 'US'],
+};
+---
+
+<SiteLayout title={c.seo.title} description={c.seo.description} keywords={c.seo.keywords} canonical={url}>
+  <PageHero eyebrow={c.eyebrow} title={c.title} accent={c.accent} lead={c.lead} crumbs={[{ label: c.eyebrow }]}>
+    <BookButton arrow />
+    <a class="btn btn--outline" href="#process">How we work</a>
+    <Stack slot="art" active={layers[c.slug as keyof typeof layers]} />
+  </PageHero>
+
+  <section class="section offer" aria-labelledby="offer-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="offer-title" class="display">{c.name}, done properly</h2>
+        <p class="lead">
+          Senior engineers, a fixed scope or a clear monthly plan, and a demo every week so you always know where things stand.
+        </p>
+      </div>
+      <ul class="offer__rows">
+        {c.offerings.map((o) => (
+          <li data-reveal>
+            <h3>{o.title}</h3>
+            <p>{o.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stack-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="stack-title" class="display">The right stack for your product</h2>
+        <p class="lead">We pick technology that fits your product, your budget and the team who will run it after launch, not whatever is fashionable.</p>
+      </div>
+      <ul class="tools" aria-label="Technologies" data-reveal>
+        {c.stack.map((t) => <li>{t}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section ways-band" aria-labelledby="ways-title">
+      <div class="container">
+        <div class="head" data-reveal>
+          <h2 id="ways-title" class="display">Start the way that suits you</h2>
+        </div>
+        <div class="ways" data-reveal>
+          {related.map((s) => (
+            <a class:list={['ways__item', { 'ways__item--featured': s.featured }]} href="/#services">
+              <span class="ways__icon"><Icon name={s.icon} size={26} /></span>
+              <span class="ways__title">{s.title}</span>
+              <span class="ways__text">{s.summary}</span>
+              <span class="ways__arrow"><Icon name="arrow" size={18} /></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <Process />
+
+  <section class="more" aria-labelledby="more-title">
+    <div class="container">
+      <h2 id="more-title">More capabilities</h2>
+      <ul>
+        {others.map((o) => (
+          <li><a href={`/${o.slug}`}>{o.name}<Icon name="arrow" size={20} /></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Cta />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</SiteLayout>
+
+<style>
+  .offer, .ways-band { background: var(--paper); }
+  .offer__rows { border-top: 1px solid var(--ink); }
+  .offer__rows li { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 16px 64px; padding: 40px 24px; border-bottom: 1px solid var(--line); transition: background-color .25s; }
+  .offer__rows li:hover { background: #f1f3ff; }
+  .offer__rows h3 { font-family: var(--font-display); font-weight: 500; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -0.025em; }
+  .offer__rows p { font-size: 18px; line-height: 1.65; color: var(--muted); }
+
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .tools li { background: var(--paper); border-radius: 14px; padding: 40px 20px 18px; font-family: var(--font-display); font-weight: 500; font-size: 20px; border-bottom: 3px solid transparent; transition: border-color .2s, transform .2s; }
+  .tools li:hover { border-bottom-color: var(--cobalt); transform: translateY(-4px); }
+
+  .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .ways__item { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: clamp(28px, 3.5vw, 44px); border-radius: var(--radius-card); background: var(--mist); text-decoration: none; }
+  .ways__item--featured { background: var(--cobalt); color: #fff; }
+  .ways__icon { width: 56px; height: 56px; border-radius: 16px; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+  .ways__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(26px, 2.8vw, 36px); letter-spacing: -0.025em; margin-top: 24px; }
+  .ways__text { font-size: 16px; line-height: 1.6; color: var(--muted); }
+  .ways__item--featured .ways__text { color: #dce1ff; }
+  .ways__arrow { width: 48px; height: 48px; margin-top: auto; border-radius: 50%; border: 1px solid currentColor; display: flex; align-items: center; justify-content: center; transition: transform .25s; }
+  .ways__item:hover .ways__arrow { transform: rotate(-45deg); }
+
+  .more { padding-top: var(--section-y); }
+  .more h2 { font-family: var(--font-display); font-weight: 500; font-size: 20px; margin-bottom: 20px; }
+  .more ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+  .more a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 28px 16px; border-bottom: 1px solid var(--line); text-decoration: none; font-family: var(--font-display); font-size: 22px; transition: background-color .2s, color .2s; }
+  .more a:hover { background: var(--ink); color: #fff; }
+  .more a :global(svg) { flex-shrink: 0; }
+
+  @media (max-width: 860px) {
+    .offer__rows li { grid-template-columns: minmax(0, 1fr); padding: 32px 0; }
+    .ways, .more ul { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+// The primary "book a call" action. Points at PUBLIC_BOOKING_URL, or a pre-filled email until it is set.
+import { bookingUrl, hasBookingUrl } from '../../data/company';
+import Icon from './Icon.astro';
+
+interface Props {
+  label?: string;
+  variant?: 'signal' | 'ink' | 'outline' | 'ghost-dark';
+  size?: 'sm' | 'md';
+  arrow?: boolean;
+  class?: string;
+}
+const { label = 'Book a 30-min call', variant = 'signal', size = 'md', arrow = false, class: extra = '' } = Astro.props;
+const external = hasBookingUrl ? { target: '_blank', rel: 'noopener' } : {};
+const classes = ['btn', `btn--${variant}`, size === 'sm' ? 'btn--sm' : '', 'plausible-event-name=Booking+Click', extra]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<a href={bookingUrl} class={classes} {...external}>
+  {label}
+  {arrow && <Icon name="arrow" size={18} />}
+</a>

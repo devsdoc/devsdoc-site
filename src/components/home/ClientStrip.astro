@@ -1,0 +1,25 @@
+---
+// Renders only when real client logos are listed in src/data/company.ts
+import { clientLogos } from '../../data/company';
+---
+
+{clientLogos.length > 0 && (
+  <section class="clients" aria-label="Clients">
+    <div class="container clients__inner">
+      <p class="clients__label">Businesses we build and run software for</p>
+      <ul class="clients__logos">
+        {clientLogos.map((logo) => (
+          <li><img src={logo.src} alt={logo.name} loading="lazy" style={`height:${logo.height}px;width:auto;max-width:100%;object-fit:contain`} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .clients { border-bottom: 1px solid var(--line); }
+  .clients__inner { padding-top: 40px; padding-bottom: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; }
+  .clients__label { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .clients__logos { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; }
+  .clients__logos img { width: auto; max-width: 100%; object-fit: contain; display: block; }
+</style>

@@ -1,0 +1,82 @@
+---
+// Dark intro band for inner pages. Sits under the overlay SiteHeader.
+interface Crumb { label: string; href?: string }
+interface Props {
+  eyebrow?: string;
+  title: string;
+  accent?: string; // optional second part of the title, shown in Signal
+  lead?: string;
+  crumbs?: Crumb[];
+  compact?: boolean;
+}
+const { eyebrow, title, accent, lead, crumbs = [], compact = false } = Astro.props;
+const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, 'https://devsdoc.com').href } : {}),
+  })),
+};
+---
+
+<section class:list={['page-hero', { 'page-hero--compact': compact }]} aria-labelledby="page-title">
+  <div class="container">
+  <div class="page-hero__inner">
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs">
+        {trail.map((c, i) => (
+          <li>
+            {c.href && i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    {eyebrow && <span class="page-hero__eyebrow"><span class="dot"></span>{eyebrow}</span>}
+    <h1 id="page-title" class="page-hero__title">
+      {title}{accent && <> <span class="page-hero__accent">{accent}</span></>}
+    </h1>
+    {lead && <p class="page-hero__lead">{lead}</p>}
+    {Astro.slots.has('default') && <div class="page-hero__actions"><slot /></div>}
+  </div>
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<style>
+  .page-hero {
+    position: relative; overflow: hidden; background: var(--ink); color: var(--on-ink);
+    padding: calc(92px + clamp(32px, 5vw, 64px)) 0 clamp(56px, 7vw, 96px);
+  }
+  .page-hero--compact { padding-bottom: clamp(40px, 5vw, 64px); }
+  .page-hero::before {
+    content: ''; position: absolute; inset: 0; opacity: .5; pointer-events: none;
+    background-image: linear-gradient(#1a2338 1px, transparent 1px), linear-gradient(90deg, #1a2338 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+    mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  }
+  .page-hero__inner { position: relative; display: flex; flex-direction: column; gap: 22px; max-width: 920px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--muted-dark); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; color: #5b6884; }
+  .crumbs a { color: var(--muted-dark); text-decoration: none; }
+  .crumbs a:hover { color: #fff; }
+  .crumbs [aria-current] { color: #c9d2e3; }
+  .page-hero__eyebrow {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: .04em; color: #c9d2e3;
+    border: 1px solid #2a3550; border-radius: 999px; padding: 8px 14px;
+  }
+  .page-hero__title {
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.04; letter-spacing: -0.03em;
+  }
+  .page-hero--compact .page-hero__title { font-size: clamp(32px, 4vw, 52px); }
+  .page-hero__accent { color: var(--signal); }
+  .page-hero__lead { font-size: clamp(17px, 1.5vw, 19px); line-height: 1.6; color: var(--on-ink-2); max-width: 680px; }
+  .page-hero__actions { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
+  @media (max-width: 640px) { .page-hero__actions :global(.btn) { flex: 1 1 100%; } }
+</style>

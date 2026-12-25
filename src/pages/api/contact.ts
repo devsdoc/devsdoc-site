@@ -7,12 +7,36 @@ export const prerender = false;
 // Initialize SendGrid
 // Support both ASTRO_SEND_GRID_API_KEY and SENDGRID_API_KEY for flexibility
 const SENDGRID_API_KEY = import.meta.env.ASTRO_SEND_GRID_API_KEY || import.meta.env.SENDGRID_API_KEY;
-const ADMIN_EMAIL = 'iamsaimsohail@gmail.com';
+const ADMIN_EMAIL = import.meta.env.CONTACT_ADMIN_EMAIL || 'iamsaimsohail@gmail.com';
 const FROM_EMAIL = import.meta.env.FROM_EMAIL || 'noreply@devsdoc.com';
 const SITE_URL = import.meta.env.SITE_URL || 'https://devsdoc.com';
 
 if (SENDGRID_API_KEY) {
   sgMail.setApiKey(SENDGRID_API_KEY);
+}
+
+// --- Spam protection -------------------------------------------------------
+const MIN_FILL_MS = 3000; // humans take longer than 3s to fill the form
+const RATE_LIMIT = 5; // submissions per IP...
+const RATE_WINDOW_MS = 10 * 60 * 1000; // ...per 10 minutes
+const MAX_LEN = { name: 100, email: 254, company: 200, service: 100, budget: 60, timeline: 60, subject: 200, message: 5000 };
+
+// Best-effort, per-instance limiter (serverless instances do not share memory).
+const recentSubmissions = new Map<string, number[]>();
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const hits = (recentSubmissions.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  hits.push(now);
+  recentSubmissions.set(ip, hits);
+  return hits.length > RATE_LIMIT;
+}
+
+// Bots get a normal-looking success response so they don't adapt; nothing is sent.
+function silentlyAccept() {
+  return new Response(
+    JSON.stringify({ success: true, message: 'Thank you for your message! We will respond within 24 hours.' }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } }
+  );
 }
 
 // Helper function to escape HTML entities to prevent XSS
@@ -27,14 +51,14 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (m) => map[m]);
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
     // Validate API key
     if (!SENDGRID_API_KEY) {
       console.error('SENDGRID_API_KEY is not set. Please add it to your .env file.');
       return new Response(
-        JSON.stringify({ 
-          error: 'Email service is not configured. Please set SENDGRID_API_KEY in your .env file. See ENV-SETUP.md for instructions.' 
+        JSON.stringify({
+          error: 'Our contact form is temporarily unavailable. Please email us at contact@devsdoc.com.'
         }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
@@ -46,19 +70,49 @@ export const POST: APIRoute = async ({ request }) => {
     const email = formData.get('email')?.toString() || '';
     const company = formData.get('company')?.toString() || '';
     const service = formData.get('service')?.toString() || '';
-    const subject = formData.get('subject')?.toString() || '';
+    const budget = formData.get('budget')?.toString() || '';
+    const timeline = formData.get('timeline')?.toString() || '';
+    // Subject is optional on the new form; derive one so emails stay scannable
+    const subject = (formData.get('subject')?.toString() || '').trim() || (service ? `${service} enquiry` : 'New enquiry');
     const message = formData.get('message')?.toString() || '';
+    const honeypot = formData.get('website')?.toString() || '';
+    const formStarted = Number(formData.get('form_started')?.toString() || 0);
+
+    // Honeypot filled, or form submitted impossibly fast / without the page script: treat as a bot
+    if (honeypot || !formStarted || Date.now() - formStarted < MIN_FILL_MS) {
+      return silentlyAccept();
+    }
+
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress || 'unknown';
+    if (isRateLimited(ip)) {
+      return new Response(
+        JSON.stringify({ error: 'Too many messages from your network. Please try again later or email contact@devsdoc.com.' }),
+        { status: 429, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const fields = { name, email, company, service, budget, timeline, subject, message };
+    for (const [key, value] of Object.entries(fields)) {
+      if (value.length > MAX_LEN[key as keyof typeof MAX_LEN]) {
+        return new Response(
+          JSON.stringify({ error: `Please shorten the ${key} field.` }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
 
     // Escape HTML to prevent XSS attacks
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
     const safeCompany = company ? escapeHtml(company) : '';
     const safeService = service ? escapeHtml(service) : '';
+    const safeBudget = budget ? escapeHtml(budget) : '';
+    const safeTimeline = timeline ? escapeHtml(timeline) : '';
     const safeSubject = escapeHtml(subject);
     const safeMessage = escapeHtml(message);
 
     // Validate required fields
-    if (!name || !email || !subject || !message) {
+    if (!name || !email || !message) {
       return new Response(
         JSON.stringify({ error: 'Missing required fields' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
@@ -184,6 +238,8 @@ Visit Our Website: ${SITE_URL}
                 <p style="color: #333333; font-size: 14px; margin: 5px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}" style="color: #43BAFF;">${safeEmail}</a></p>
                 ${safeCompany ? `<p style="color: #333333; font-size: 14px; margin: 5px 0;"><strong>Company:</strong> ${safeCompany}</p>` : ''}
                 <p style="color: #333333; font-size: 14px; margin: 5px 0;"><strong>Service:</strong> ${safeService || 'Not specified'}</p>
+                <p style="color: #333333; font-size: 14px; margin: 5px 0;"><strong>Budget:</strong> ${safeBudget || 'Not specified'}</p>
+                <p style="color: #333333; font-size: 14px; margin: 5px 0;"><strong>Timeline:</strong> ${safeTimeline || 'Not specified'}</p>
                 <p style="color: #333333; font-size: 14px; margin: 5px 0;"><strong>Subject:</strong> ${safeSubject}</p>
               </div>
               <div style="background-color: #ffffff; padding: 20px; border: 1px solid #e3e3e3; border-radius: 6px; margin: 20px 0;">
@@ -209,6 +265,8 @@ New Contact Form Submission
 Name: ${name}
 Email: ${email}
 ${company ? `Company: ${company}\n` : ''}Service: ${service || 'Not specified'}
+Budget: ${budget || 'Not specified'}
+Timeline: ${timeline || 'Not specified'}
 Subject: ${subject}
 
 Message:

@@ -1,0 +1,70 @@
+---
+import { company, services, caseStudies } from '../../data/company';
+import Icon from '../site/Icon.astro';
+
+const year = new Date().getFullYear();
+const a = company.address;
+---
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__cols">
+      <div class="foot__brand">
+        <p>AI-native product studio. We build new products and heal the ones that need it.</p>
+        <a class="foot__social" href={company.linkedin} target="_blank" rel="noopener" aria-label="DevsDoc on LinkedIn">
+          <Icon name="linkedin" size={18} />
+        </a>
+      </div>
+      <nav aria-label="Services" class="foot__col">
+        <span class="foot__head">Services</span>
+        {services.map((s) => <a href="/#services">{s.title}</a>)}
+      </nav>
+      <nav aria-label="Capabilities" class="foot__col">
+        <span class="foot__head">Capabilities</span>
+        <a href="/web-application">Web applications</a>
+        <a href="/mobile-application">Mobile apps</a>
+        <a href="/data-engineering">Data engineering &amp; AI</a>
+        <a href="/cloud-devops">Cloud &amp; DevOps</a>
+      </nav>
+      <nav aria-label="Company" class="foot__col">
+        <span class="foot__head">Company</span>
+        {caseStudies.length > 0 && <a href="/#work">Case studies</a>}
+        <a href="/#process">How we work</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="foot__col">
+        <span class="foot__head">Contact</span>
+        <a href={`mailto:${company.email}`}>{company.email}</a>
+        <a href={company.phoneHref}>{company.phone}</a>
+        <address>{a.street}, {a.locality}<br />{a.region} {a.postalCode}</address>
+      </div>
+    </div>
+
+    <img class="foot__mark" src="/dd-logo.svg" alt="" width="500" height="97" loading="lazy" />
+
+    <div class="foot__bottom">
+      <span>© {year} {company.name}. All rights reserved.</span>
+      <a href="/privacy-policy">Privacy policy</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { background: var(--ink); color: var(--on-ink); padding: 80px 0 110px; }
+  .foot__cols { display: flex; flex-wrap: wrap; gap: 40px 48px; justify-content: space-between; }
+  .foot__brand { flex: 1 1 260px; max-width: 300px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .foot__brand p { font-family: var(--font-display); font-size: 20px; line-height: 1.45; }
+  .foot__social { display: inline-flex; width: 44px; height: 44px; border: 1px solid var(--line-dark); border-radius: 12px; align-items: center; justify-content: center; }
+  .foot__col { display: flex; flex-direction: column; font-size: 15px; min-width: 150px; }
+  .foot__head { font-weight: 600; margin-bottom: 10px; }
+  .foot a { color: var(--on-ink-2); text-decoration: none; }
+  .foot a:hover { color: #fff; }
+  .foot__col a { padding: 9px 0; }
+  .foot address { font-style: normal; color: var(--on-ink-2); line-height: 1.6; padding-top: 6px; }
+  .foot__mark { width: 100%; height: auto; margin: 72px 0 40px; }
+  .foot__bottom { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; padding-top: 28px; border-top: 1px solid var(--line-dark); font-size: 14px; color: var(--on-ink-2); }
+  .foot__bottom a { padding: 8px 0; }
+</style>

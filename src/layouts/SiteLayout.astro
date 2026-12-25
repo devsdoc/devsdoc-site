@@ -1,0 +1,75 @@
+---
+// Site layout ("Studio" theme): header, footer and scroll motion for every page.
+import "../styles/site.css";
+import "../styles/studio.css";
+import Header from "../components/studio/Header.astro";
+import Footer from "../components/studio/Footer.astro";
+import SeoHead from "../components/SeoHead.astro";
+import WhatsAppWidget from "../components/WhatsAppWidget.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  ogImage?: string;
+  canonical?: string;
+  noindex?: boolean;
+}
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead {...Astro.props} themeColor="#eceef2" colorScheme="light" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="studio">
+      <Header />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <WhatsAppWidget />
+    <script>
+      const root = document.querySelector<HTMLElement>('.studio');
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (root && !still && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px' },
+        );
+        // Anything already on screen (or above it) stays visible from the start
+        targets.forEach((t) => {
+          if (t.getBoundingClientRect().top < window.innerHeight) t.classList.add('is-in');
+          else io.observe(t);
+        });
+        root.classList.add('has-motion');
+      }
+
+      // Count the headline figures up once; the real values are already in the HTML
+      if (!still) {
+        document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+          const end = Number(el.dataset.count);
+          const t0 = performance.now();
+          const tick = (now: number) => {
+            const p = Math.min((now - t0) / 1400, 1);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }
+    </script>
+  </body>
+</html>

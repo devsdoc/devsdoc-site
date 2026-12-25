@@ -1,0 +1,54 @@
+---
+import { processSteps, guarantees } from '../../data/company';
+---
+
+<section id="process" class="section" aria-labelledby="process-title">
+  <div class="container process">
+    <div class="section-head__title">
+      <span class="eyebrow">How we work</span>
+      <h2 id="process-title" class="h2">No black box. You see progress every week.</h2>
+    </div>
+
+    <ol class="steps">
+      {processSteps.map((s, i) => (
+        <li class:list={['step', { 'step--last': i === processSteps.length - 1 }]}>
+          <span class="step__when">{String(i + 1).padStart(2, '0')} · {s.when.toUpperCase()}</span>
+          <h3 class="h3">{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    {guarantees.length > 0 && (
+      <div class="promise">
+        <h3 class="promise__title">What every client gets, in writing</h3>
+        <ul class="promise__list">
+          {guarantees.map((g) => <li><span class="dot"></span>{g}</li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .process { display: flex; flex-direction: column; gap: 56px; }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .step { border-top: 3px solid var(--ink); padding-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .step--last { border-top-color: var(--signal); }
+  .step__when { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+  .step p { font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+  .promise {
+    background: var(--ink); color: var(--on-ink); border-radius: var(--radius-card);
+    padding: clamp(28px, 3.5vw, 40px); display: flex; flex-wrap: wrap; gap: 28px 32px; align-items: center;
+  }
+  .promise__title { flex: 1 1 240px; font-family: var(--font-display); font-size: 26px; line-height: 1.2; font-weight: 700; }
+  .promise__list { flex: 3 1 520px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .promise__list li {
+    display: flex; align-items: center; gap: 10px; background: var(--ink-3); border: 1px solid var(--line-dark);
+    border-radius: 999px; padding: 12px 18px; font-size: 15px;
+  }
+
+  @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,87 @@
+---
+import { services, bookingUrl, hasBookingUrl } from '../../data/company';
+import Icon from '../site/Icon.astro';
+
+const external = hasBookingUrl ? { target: '_blank', rel: 'noopener' } : {};
+const priceText = (s: (typeof services)[number]) =>
+  s.priceFrom
+    ? { label: s.priceLabel ?? 'From', value: `${s.priceFrom}${s.priceSuffix ?? ''}` }
+    : { label: '', value: s.priceSuffix ? 'Rolling monthly plan' : 'Fixed-price quote' };
+---
+
+<section id="services" class="section" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__title">
+        <span class="eyebrow">What we do</span>
+        <h2 id="services-title" class="h2">Four ways we help you ship faster</h2>
+      </div>
+      <p class="lead" style="max-width: 420px">
+        Every engagement has a fixed scope or a clear monthly price, weekly demos, and code you own from day one.
+      </p>
+    </div>
+
+    <div class="services">
+      {services.map((s) => {
+        const price = priceText(s);
+        return (
+          <article class:list={['card', 'service', { 'service--featured': s.featured }]}>
+            <div class="service__top">
+              <div class="service__icon"><Icon name={s.icon} size={26} /></div>
+              {s.badge && <span class:list={['pill', s.featured ? 'pill--signal' : 'pill--chip']}>{s.badge.toUpperCase()}</span>}
+            </div>
+            <h3 class="service__title">{s.title}</h3>
+            <p class="service__summary">{s.summary}</p>
+            <ul class="check-list service__points">
+              {s.points.map((p) => (
+                <li><Icon name="check" size={16} stroke={s.featured ? 'var(--signal)' : 'var(--ink)'} strokeWidth={2.4} />{p}</li>
+              ))}
+            </ul>
+            <div class="service__foot">
+              <span class="service__price">
+                {price.label && <>{price.label} </>}<strong>{price.value}</strong>
+              </span>
+              <a href={bookingUrl} class="link-arrow service__cta plausible-event-name=Booking+Click" {...external}>
+                {s.cta} <span aria-hidden="true">→</span><span class="visually-hidden"> ({s.title})</span>
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .service { padding: clamp(28px, 3.2vw, 40px); display: flex; flex-direction: column; gap: 20px; }
+  .service__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .service__icon {
+    width: 52px; height: 52px; border-radius: var(--radius-icon); background: var(--chip);
+    display: flex; align-items: center; justify-content: center; color: var(--ink);
+  }
+  .service__title { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .service__summary { font-size: 17px; line-height: 1.6; color: var(--muted); }
+  .service__points { color: var(--text-2); }
+  .service__foot {
+    margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; padding-top: 20px; border-top: 1px solid #e6e9f0;
+  }
+  .service__price { font-size: 15px; color: var(--muted); }
+  .service__price strong { color: var(--ink); }
+  .service__cta { color: var(--ink); padding: 10px 0; }
+
+  .service--featured { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+  .service--featured:hover { border-color: var(--signal); }
+  .service--featured .service__icon { background: var(--signal); }
+  .service--featured .service__summary { color: var(--on-ink-2); }
+  .service--featured .service__points { color: #dde3ee; }
+  .service--featured .service__foot { border-top-color: #222c44; }
+  .service--featured .service__price { color: var(--muted-dark); }
+  .service--featured .service__price strong { color: var(--on-ink); }
+  .service--featured .service__cta { color: var(--signal); }
+
+  @media (max-width: 860px) {
+    .services { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

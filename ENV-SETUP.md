@@ -17,6 +17,24 @@ FROM_EMAIL=noreply@devsdoc.com
 SITE_URL=https://devsdoc.com
 ```
 
+## Optional Environment Variables
+
+```env
+# Where contact-form leads are delivered (defaults to the founder's inbox)
+CONTACT_ADMIN_EMAIL=contact@devsdoc.com
+
+# "Schedule a call" buttons open this link (Cal.com, Calendly, HubSpot...).
+# Unset = buttons open a pre-filled email to contact@devsdoc.com.
+PUBLIC_BOOKING_URL=https://cal.com/your-handle/30min
+
+# Cookieless analytics via Plausible (no cookie banner needed). Unset = no analytics.
+# Tracks pageviews, outbound clicks, "Contact Form Submitted" and "Booking Click" events.
+PUBLIC_PLAUSIBLE_DOMAIN=devsdoc.com
+```
+
+`PUBLIC_*` variables are baked in at build time: set them in Vercel (Project → Settings → Environment Variables) and redeploy.
+In Plausible, add the goals "Contact Form Submitted" and "Booking Click" to see conversions.
+
 ## Getting Your SendGrid API Key
 
 1. Sign up or log in to your SendGrid account at https://sendgrid.com

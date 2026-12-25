@@ -1,0 +1,41 @@
+---
+import { team } from '../../data/company';
+
+const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+---
+
+<ul class="people" data-reveal>
+  {team.map((m, i) => (
+    <li>
+      <div class:list={['people__tile', `people__tile--${i % 4}`]}>
+        {m.photo ? (
+          <img src={m.photo} alt="" width="280" height="280" loading="lazy" />
+        ) : (
+          <span aria-hidden="true">{initials(m.name)}</span>
+        )}
+      </div>
+      <h3>{m.name}</h3>
+      <p>{m.role}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .people__tile { position: relative; overflow: hidden; aspect-ratio: 4 / 4.4; border-radius: 16px; background: var(--mist); display: flex; align-items: flex-end; padding: 20px; margin-bottom: 16px; }
+  .people__tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .people__tile span { position: relative; z-index: 1; font-family: var(--font-display); font-weight: 500; font-size: clamp(48px, 6vw, 84px); line-height: .8; letter-spacing: -0.05em; }
+  /* one geometric shape per person, moves on hover */
+  .people__tile::before { content: ''; position: absolute; width: 58%; aspect-ratio: 1; top: 14%; right: 12%; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .people__tile--0::before { background: var(--cobalt); border-radius: 50%; }
+  .people__tile--1::before { background: var(--ink); transform: rotate(45deg) scale(.82); }
+  .people__tile--2::before { background: #b9c3ff; border-radius: 50% 50% 0 50%; }
+  .people__tile--3::before { border: 22px solid var(--cobalt); border-radius: 50%; box-sizing: border-box; }
+  .people li:hover .people__tile--0::before { transform: translate(-10%, 8%); }
+  .people li:hover .people__tile--1::before { transform: rotate(135deg) scale(.82); }
+  .people li:hover .people__tile--2::before { transform: rotate(90deg); }
+  .people li:hover .people__tile--3::before { transform: scale(1.14); }
+  .people h3 { font-family: var(--font-display); font-weight: 600; font-size: 20px; }
+  .people p { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 900px) { .people { grid-template-columns: 1fr 1fr; gap: 24px 16px; } }
+</style>

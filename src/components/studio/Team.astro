@@ -1,0 +1,41 @@
+---
+import { testimonials, stats } from '../../data/company';
+import People from './People.astro';
+
+const quote = testimonials[0];
+---
+
+<section id="about" class="section about" aria-labelledby="about-title">
+  <div class="container">
+    <div class="head" data-reveal>
+      <h2 id="about-title" class="display">Senior engineers. Straight answers.</h2>
+      <div class="about__intro">
+        <p class="lead">
+          For {stats.yearsExperience}+ years we've helped founders and growing companies build new products, scale existing
+          ones and fix what's holding them back. You talk directly to the people building your product, never a
+          layer of account managers.
+        </p>
+        <a class="btn btn--outline" href="/about">More about us</a>
+      </div>
+    </div>
+
+    {quote && (
+      <figure class="about__quote" data-reveal>
+        <blockquote>{quote.quote}</blockquote>
+        <figcaption>
+          {quote.name}, {quote.role},{' '}
+          {quote.companyUrl ? <a href={quote.companyUrl} rel="noopener" target="_blank">{quote.company}</a> : quote.company}
+        </figcaption>
+      </figure>
+    )}
+
+    <People />
+  </div>
+</section>
+
+<style>
+  .about { background: var(--paper); }
+  .about__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .about__quote { margin: 0 0 64px; font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 34px); line-height: 1.3; }
+  .about__quote figcaption { font-family: var(--font-body); font-size: 15px; color: var(--muted); margin-top: 16px; }
+</style>

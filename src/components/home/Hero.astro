@@ -1,0 +1,132 @@
+---
+import { stats, caseStudies } from '../../data/company';
+import BookButton from '../site/BookButton.astro';
+import Icon from '../site/Icon.astro';
+
+const secondary = caseStudies.length
+  ? { href: '#work', label: 'See our work' }
+  : { href: '#services', label: 'See what we do' };
+
+const tasks = [
+  { label: 'Auth, billing & onboarding', status: 'Shipped', state: 'done' },
+  { label: 'AI assistant over your docs', status: 'Shipped', state: 'done' },
+  { label: 'Admin dashboard', status: 'In review', state: 'review' },
+  { label: 'Launch to App Store & web', status: 'Week 6', state: 'todo' },
+];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <span class="hero__eyebrow"><span class="dot"></span>AI-native product studio · UK &amp; US</span>
+      <h1 id="hero-title" class="hero__title">
+        We build AI-powered products. <span class="hero__accent">And fix the ones that broke.</span>
+      </h1>
+      <p class="hero__lead">
+        Launch an MVP in weeks, add AI to the product you already have, or rescue an app that's struggling in
+        production. Senior engineers, fixed scope, working your hours.
+      </p>
+      <div class="hero__actions">
+        <BookButton arrow />
+        <a class="btn btn--ghost-dark" href={secondary.href}>{secondary.label}</a>
+      </div>
+      <dl class="hero__stats">
+        <div><dt>Projects delivered</dt><dd>{stats.projectsDelivered}+</dd></div>
+        <div><dt>Clients served</dt><dd>{stats.clients}+</dd></div>
+        <div><dt>Years shipping software</dt><dd>{stats.yearsExperience}+</dd></div>
+      </dl>
+    </div>
+
+    <figure class="hero__visual" aria-label="Example of the weekly progress view clients get during a build">
+      <div class="console">
+        <div class="console__head">
+          <span class="console__path">client-mvp / sprint 3 of 6</span>
+          <span class="pill pill--signal">ON TRACK</span>
+        </div>
+        <div class="console__bar" aria-hidden="true"><span></span></div>
+        <ul class="console__tasks">
+          {tasks.map((t) => (
+            <li class={`task task--${t.state}`}>
+              {t.state === 'done' && <Icon name="check" stroke="var(--signal)" strokeWidth={2.2} />}
+              {t.state === 'review' && <Icon name="clock" stroke="var(--ice)" strokeWidth={2.2} />}
+              {t.state === 'todo' && <Icon name="circle" stroke="#5b6884" strokeWidth={2.2} />}
+              <span class="task__label">{t.label}</span>
+              <span class="task__status">{t.status}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="demo-chip">
+        <Icon name="calendar" size={22} />
+        <div>
+          <div class="demo-chip__title">Weekly demo</div>
+          <div class="demo-chip__time">Thu · 4pm London / 11am New York</div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden; background-color: var(--ink); color: var(--on-ink);
+    padding: calc(var(--header-h, 92px) + clamp(32px, 6vw, 72px)) 0 clamp(72px, 9vw, 104px);
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; opacity: .5; pointer-events: none;
+    background-image: linear-gradient(#1a2338 1px, transparent 1px), linear-gradient(90deg, #1a2338 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+  .hero > .container { position: relative; }
+  .hero__grid { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; }
+  .hero__copy { flex: 1.3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+  .hero__eyebrow {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: .04em; color: #c9d2e3;
+    border: 1px solid #2a3550; border-radius: 999px; padding: 8px 14px;
+  }
+  .hero__title {
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(40px, 5vw, 66px);
+    line-height: 1.02; letter-spacing: -0.03em;
+  }
+  .hero__accent { color: var(--signal); }
+  .hero__lead { font-size: clamp(17px, 1.5vw, 19px); line-height: 1.6; color: var(--on-ink-2); max-width: 560px; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .hero__stats { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; padding-top: 22px; border-top: 1px solid #1f2940; }
+  .hero__stats div { display: flex; flex-direction: column-reverse; }
+  .hero__stats dd { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 700; }
+  .hero__stats dt { font-size: 14px; color: var(--muted-dark); }
+
+  .hero__visual { flex: 1 1 400px; min-width: 0; position: relative; margin: 0 0 28px; }
+  .console {
+    background: var(--ink-2); border: 1px solid var(--line-dark); border-radius: 20px; padding: 24px;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, .45);
+  }
+  .console__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .console__path { font-family: var(--font-mono); font-size: 13px; color: var(--muted-dark); }
+  .console__bar { height: 8px; background: #1e2840; border-radius: 99px; overflow: hidden; margin-bottom: 24px; }
+  .console__bar span { display: block; width: 52%; height: 100%; background: var(--signal); border-radius: 99px; }
+  .console__tasks { display: flex; flex-direction: column; gap: 10px; }
+  .task { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--ink-4); border-radius: 12px; font-size: 15px; }
+  .task--review { border: 1px solid #2e3a57; }
+  .task__label { flex: 1; min-width: 0; }
+  .task--todo .task__label { color: var(--muted-dark); }
+  .task__status { font-size: 13px; color: var(--muted-dark); white-space: nowrap; }
+  .task--review .task__status { color: var(--ice); }
+
+  .demo-chip {
+    position: absolute; left: -20px; bottom: -28px; background: var(--on-ink); color: var(--ink);
+    border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, .35);
+  }
+  .demo-chip__title { font-weight: 600; font-size: 14px; }
+  .demo-chip__time { font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .demo-chip { position: static; margin-top: 12px; }
+    .hero__visual { margin-bottom: 0; }
+    .hero__actions :global(.btn) { flex: 1 1 100%; }
+  }
+</style>

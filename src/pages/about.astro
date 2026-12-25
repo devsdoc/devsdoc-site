@@ -1,329 +1,121 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
-import PageBanner from '../components/PageBanner.astro';
-import AboutAbout from '../components/AboutAbout.astro';
-import Team from '../components/Team.astro';
-import Testimonial from '../components/Testimonial.astro';
-import CTA from '../components/CTA.astro';
-import Footer from '../components/Footer.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BookButton from '../components/site/BookButton.astro';
+import PageHero from '../components/studio/PageHero.astro';
+import Process from '../components/studio/Process.astro';
+import Cta from '../components/studio/Cta.astro';
+import { stats, testimonials } from '../data/company';
+
+const principles = [
+  { title: 'Senior people on your project', text: 'You work directly with the engineers building your product, not a chain of account managers.' },
+  { title: 'Security & scalability first', text: 'Code reviews, automated tests and sensible architecture from the first sprint, not bolted on before launch.' },
+  { title: 'Fast, honest iterations', text: 'Weekly demos and a live staging link. If something is off track, you hear it from us first.' },
+  { title: 'Built to hand over', text: 'Documentation and knowledge transfer included, so your team can own the product after launch.' },
+];
+const quote = testimonials[0];
 ---
 
-<BaseLayout 
-  title="About DevsDoc | Expert Software Development Team"
-  description="Meet DevsDoc's expert team specializing in web development, mobile apps, data engineering, and AI. 150+ projects delivered with 98% client satisfaction. Your trusted technology partner."
-  keywords="about devsdoc, software development company, expert developers, web development team, mobile app developers, AI engineers, cloud architects, agile development"
+<SiteLayout
+  title="About DevsDoc | Senior Software & AI Engineering Studio"
+  description={`DevsDoc is a software and AI product studio helping UK & US businesses build new products, scale existing ones and fix what's holding them back. ${stats.projectsDelivered}+ projects for ${stats.clients}+ clients.`}
+  keywords="about devsdoc, software development company UK, AI product studio, software engineering team, app development agency"
   canonical="https://devsdoc.com/about"
 >
-  <Navbar />
-  <PageBanner />
+  <PageHero
+    eyebrow="About DevsDoc"
+    title="We build software the way"
+    accent="we'd want it built for us."
+    lead="DevsDoc is a software and AI product studio. We help founders and growing businesses build new products, scale existing ones, and heal the ones that are struggling."
+    crumbs={[{ label: 'About' }]}
+  >
+    <BookButton arrow />
+  </PageHero>
 
-  <!-- About Section -->
-  <AboutAbout />
-
-  <!-- Counter Start -->
-  <section class="section techwix-counter-section-03 techwix-counter-section-04" aria-label="Our Statistics">
+  <section aria-label="DevsDoc in numbers">
     <div class="container">
-      <div class="counter-wrap" style="background-image: url(/assets/images/bg/counter-bg2.jpg);">
-        <div class="row">
-          <div class="col-lg-3 col-sm-6">
-            <!-- Single Counter Start -->
-            <article class="single-counter-02 text-center">
-              <span aria-label="150 plus">150+</span>
-              <p>Projects Delivered</p>
-            </article>
-            <!-- Single Counter End -->
-          </div>
-          <div class="col-lg-3 col-sm-6">
-            <!-- Single Counter Start -->
-            <article class="single-counter-02 text-center">
-              <span aria-label="50 plus">50+</span>
-              <p>AI & Data Solutions</p>
-            </article>
-            <!-- Single Counter End -->
-          </div>
-          <div class="col-lg-3 col-sm-6">
-            <!-- Single Counter Start -->
-            <article class="single-counter-02 text-center">
-              <span aria-label="98 percent">98%</span>
-              <p>Client Satisfaction</p>
-            </article>
-            <!-- Single Counter End -->
-          </div>
-          <div class="col-lg-3 col-sm-6">
-            <!-- Single Counter Start -->
-            <article class="single-counter-02 text-center">
-              <span aria-label="24/7">24/7</span>
-              <p>Support Available</p>
-            </article>
-            <!-- Single Counter End -->
-          </div>
-        </div>
+      <dl class="numbers">
+        <div><dt>Projects delivered</dt><dd>{stats.projectsDelivered}+</dd></div>
+        <div><dt>Clients served</dt><dd>{stats.clients}+</dd></div>
+        <div><dt>Years shipping software</dt><dd>{stats.yearsExperience}+</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section white" aria-labelledby="mission-title">
+    <div class="container mission" data-reveal>
+      <h2 id="mission-title" class="display">Technology that pays for itself.</h2>
+      <div class="mission__text">
+        <p>
+          We help businesses turn ideas into products that drive growth, save time and create a real competitive
+          advantage. Today that increasingly means AI: features your customers use, and automation that removes
+          work your team should not be doing by hand.
+        </p>
+        <p>
+          Our approach is simple: understand the business first, agree a clear scope and price, then ship in short
+          iterations you can see and test every week.
+        </p>
       </div>
     </div>
   </section>
-  <!-- Counter End -->
 
-  <!-- Choose Us Start -->
-  <section class="section techwix-choose-us-section section-padding" style="background-image: url(/assets/images/bg/choose-us-bg3.jpg);" aria-label="Why Choose Us">
+  <section class="section" aria-labelledby="principles-title">
     <div class="container">
-      <!-- Choose Us Wrap Start -->
-      <div class="choose-us-wrap">
-        <header class="section-title text-center">
-          <p class="sub-title">REASON TO CHOOSE US</p>
-          <h2 class="title">Expert Software Development Services for Growing Businesses</h2>
-        </header>
-        <div class="choose-us-content-wrap">
-          <div class="row">
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/ser-icon9.png" alt="Modern Web Development Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Modern Web <br> Development</h3>
-                  <p>Build scalable, responsive web applications using cutting-edge frameworks and best practices for optimal performance.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/counter-3.png" alt="Expert Development Team Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Expert Development Team</h3>
-                  <p>Work with seasoned professionals who bring years of experience in web, mobile, AI, and cloud technologies.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/ser-icon9.png" alt="Mobile App Development Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Mobile App <br> Development</h3>
-                  <p>Create engaging native and cross-platform mobile applications for iOS and Android that users love.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/ser-icon12.png" alt="Data Engineering and AI Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Data Engineering <br> & AI</h3>
-                  <p>Transform data into insights with robust pipelines, machine learning models, and strategic AI implementations.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/counter-1.png" alt="Cloud and DevOps Solutions Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Cloud & DevOps <br> Solutions</h3>
-                  <p>Optimize infrastructure with cloud migration, CI/CD automation, and scalable DevOps practices.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/counter-2.png" alt="Agile Development Methodology Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Agile Development Methodology</h3>
-                  <p>Fast, iterative development cycles ensure rapid delivery and flexibility to adapt to changing requirements.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/ser-icon11.png" alt="Full-Stack Expertise Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Full-Stack <br> Expertise</h3>
-                  <p>From frontend to backend, databases to deployment, we handle every aspect of your technology stack.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-            <div class="col-xl-3 col-lg-4 col-md-6">
-              <!-- Choose Us Item Start -->
-              <article class="choose-us-item-02">
-                <div class="choose-us-img">
-                  <img src="/assets/images/ser-icon10.png" alt="Security and Scalability Icon">
-                </div>
-                <div class="choose-us-content">
-                  <h3 class="title">Security & Scalability First</h3>
-                  <p>Build secure, scalable solutions following industry best practices and compliance standards.</p>
-                </div>
-              </article>
-              <!-- Choose Us Item End -->
-            </div>
-          </div>
-        </div>
+      <div class="head" data-reveal>
+        <h2 id="principles-title" class="display">What you can expect from us</h2>
       </div>
-      <!-- Choose Us Wrap End -->
+      <ul class="principles" data-reveal>
+        {principles.map((p) => (
+          <li>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
-  <!-- Choose Us End -->
 
-  <!-- Skill Start -->
-  <section class="section techwix-skill-section-02 techwix-skill-section-03 section-padding" aria-label="Our Expertise">
-    <div class="container">
-      <div class="skill-wrap">
-        <div class="row">
-          <div class="col-lg-6">
-            <!-- Skill Left Start -->
-            <div class="skill-left">
-              <header class="section-title">
-                <h2 class="title">Delivering Excellence Across the Full Technology Spectrum</h2>
-              </header>
-              <div class="about-list">
-                <ul>
-                  <li>
-                    <span class="about-icon"><i class="fas fa-check"></i></span>
-                    <span class="about-text">End-to-end solutions from concept to deployment and beyond</span>
-                  </li>
-                  <li>
-                    <span class="about-icon"><i class="fas fa-check"></i></span>
-                    <span class="about-text">Cutting-edge technologies: React, Node.js, Python, AWS, Azure</span>
-                  </li>
-                  <li>
-                    <span class="about-icon"><i class="fas fa-check"></i></span>
-                    <span class="about-text">Strategic technology partnerships that drive measurable results</span>
-                  </li>
-                </ul>
-              </div>
-              <!-- About Author Info Wrap Start -->
-              <div class="about-author-info-wrap">
-                <div class="about-author">
-                  <h3 class="name">DevsDoc Team</h3>
-                  <span class="designation">Technology Experts</span>
-                </div>
-                <div class="about-info">
-                  <p>Ready to discuss your project?</p>
-                  <a href="/contact" class="number">Contact Us</a>
-                </div>
-              </div>
-              <!-- About Author Info Wrap End -->
-            </div>
-            <!-- Skill Left End -->
-          </div>
-          <div class="col-lg-6">
-            <!-- Skill Right Start -->
-            <div class="skill-right">
-              <p class="text">From modern <a href="/web-application">web applications</a> and <a href="/mobile-application">mobile apps</a> to sophisticated <a href="/data-engineering">data pipelines</a> and AI implementations, we deliver comprehensive solutions tailored to your business objectives. Our expertise spans the entire technology lifecycle: design, development, deployment, and ongoing optimization. We leverage industry-leading frameworks including <a href="https://react.dev" rel="nofollow noopener" target="_blank">React</a>, <a href="https://vuejs.org" rel="nofollow noopener" target="_blank">Vue.js</a>, <a href="https://angular.io" rel="nofollow noopener" target="_blank">Angular</a>, <a href="https://nodejs.org" rel="nofollow noopener" target="_blank">Node.js</a>, <a href="https://www.python.org" rel="nofollow noopener" target="_blank">Python</a>, <a href="https://aws.amazon.com" rel="nofollow noopener" target="_blank">AWS</a>, <a href="https://azure.microsoft.com" rel="nofollow noopener" target="_blank">Azure</a>, and <a href="https://cloud.google.com" rel="nofollow noopener" target="_blank">Google Cloud Platform</a> to ensure your solutions are scalable, secure, and future-proof.</p>
-              <div class="counter-bar">
-                <!-- Skill Item Start -->
-                <div class="skill-item">
-                  <span class="title">Web & Mobile Development</span>
-                  <div class="skill-bar">
-                    <div class="bar-inner">
-                      <div class="bar progress-line color-1" data-width="95">
-                        <span class="skill-percent"><span class="counter">95</span>%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Skill Item End -->
-                <!-- Skill Item Start -->
-                <div class="skill-item">
-                  <span class="title">Data Engineering & AI</span>
-                  <div class="skill-bar">
-                    <div class="bar-inner">
-                      <div class="bar progress-line color-1" data-width="90">
-                        <span class="skill-percent"><span class="counter">90</span>%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Skill Item End -->
-                <!-- Skill Item Start -->
-                <div class="skill-item">
-                  <span class="title">Cloud & DevOps</span>
-                  <div class="skill-bar">
-                    <div class="bar-inner">
-                      <div class="bar progress-line color-1" data-width="92">
-                        <span class="skill-percent"><span class="counter">92</span>%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Skill Item End -->
-              </div>
-            </div>
-            <!-- Skill Right End -->
-          </div>
-        </div>
+  {quote && (
+    <section class="section white" aria-label="What our clients say">
+      <div class="container">
+        <figure class="quote">
+          <blockquote>{quote.quote}</blockquote>
+          <figcaption><strong>{quote.name}</strong>, {quote.role}, {quote.company}</figcaption>
+        </figure>
       </div>
-    </div>
-  </section>
-  <!-- Skill End -->
+    </section>
+  )}
 
-  <!-- Team Section -->
-  <Team />
+  <Process />
+  <Cta />
+</SiteLayout>
 
-  <!-- Testimonial Section -->
-  <Testimonial />
+<style>
+  .white { background: var(--paper); }
+  .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; background: var(--paper); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+  .numbers div { display: flex; flex-direction: column-reverse; gap: 6px; padding: 40px 32px; border-left: 1px solid var(--line); }
+  .numbers div:first-child { border-left: 0; }
+  .numbers dd { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(40px, 5vw, 64px); letter-spacing: -0.035em; line-height: 1; }
+  .numbers dt { color: var(--muted); font-size: 15px; }
 
-  <!-- Breadcrumb Schema -->
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://devsdoc.com"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "About",
-        "item": "https://devsdoc.com/about"
-      }
-    ]
-  })} />
-  
-  <!-- AboutPage Schema -->
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
-    "name": "About DevsDoc",
-    "description": "Learn about DevsDoc's expert software development team",
-    "url": "https://devsdoc.com/about",
-    "mainEntity": {
-      "@type": "Organization",
-      "name": "DevsDoc",
-      "foundingDate": "2020",
-      "numberOfEmployees": "10-50",
-      "description": "Professional software development company specializing in web applications, mobile apps, data engineering, AI solutions, and cloud infrastructure"
-    }
-  })} />
-  
-  <!-- CTA Section -->
-  <CTA />
+  .mission { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+  .mission__text { display: flex; flex-direction: column; gap: 20px; font-size: 19px; line-height: 1.7; color: var(--text-2); }
 
-  <Footer />
-</BaseLayout>
+  .principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border-radius: var(--radius-card); overflow: hidden; }
+  .principles li { background: var(--paper); padding: clamp(28px, 3.5vw, 48px); display: flex; flex-direction: column; gap: 14px; transition: background-color .25s; }
+  .principles li:hover { background: #f1f3ff; }
+  .principles h3 { font-family: var(--font-display); font-weight: 500; font-size: 26px; letter-spacing: -0.02em; line-height: 1.2; }
+  .principles p { font-size: 16px; line-height: 1.65; color: var(--muted); }
+
+  .quote { margin: 0; padding: clamp(28px, 4vw, 48px); background: var(--mist); border-radius: var(--radius-card); }
+  .quote blockquote { margin: 0 0 16px; font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.35; }
+  .quote figcaption { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .mission, .principles { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .numbers { grid-template-columns: minmax(0, 1fr); }
+    .numbers div { border-left: 0; border-top: 1px solid var(--line); padding: 28px 24px; }
+    .numbers div:first-child { border-top: 0; }
+  }
+</style>

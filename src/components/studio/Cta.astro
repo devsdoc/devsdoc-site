@@ -1,0 +1,47 @@
+---
+import { company } from '../../data/company';
+import BookButton from '../site/BookButton.astro';
+
+// Stacked isometric outlines, echoing the hero.
+const slabs = [0, 1, 2, 3, 4, 5].map((i) => {
+  const y = 20 + i * 44;
+  return `M200 ${y} L390 ${y + 110} L200 ${y + 220} L10 ${y + 110} Z`;
+});
+---
+
+<section id="book" class="cta" aria-labelledby="final-title">
+  <div class="container">
+    <div class="cta__box" data-reveal>
+      <svg class="cta__art" viewBox="0 0 400 470" aria-hidden="true">
+        {slabs.map((d, i) => <path d={d} style={`--i:${i}`} />)}
+      </svg>
+      <div class="cta__copy">
+        <h2 id="final-title">Got an idea, or an app that's struggling?</h2>
+        <p>
+          Book a 30-minute call. You'll leave with a clear plan, timeline and price range, whether or not you hire us.
+        </p>
+        <div class="cta__actions">
+          <BookButton variant="ink" arrow />
+          <a class="btn cta__mail" href={`mailto:${company.email}`}>{company.email}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { padding: var(--section-y) 0; }
+  .cta__box { position: relative; overflow: hidden; background: var(--cobalt); color: #fff; border-radius: 28px; padding: clamp(32px, 7vw, 96px); }
+  .cta__art { position: absolute; right: -20px; top: 50%; width: 440px; transform: translateY(-50%); fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1; }
+  .cta__art path { transition: transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i) * .04s); }
+  .cta__box:hover .cta__art path { transform: translateY(calc((var(--i) - 2.5) * 10px)); }
+  .cta__copy { position: relative; max-width: 660px; display: flex; flex-direction: column; gap: 24px; }
+  .cta h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(36px, 5vw, 68px); line-height: 1.02; letter-spacing: -0.04em; }
+  .cta p { font-size: 18px; line-height: 1.65; color: #e3e7ff; max-width: 520px; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .cta__mail { border-color: rgba(255, 255, 255, .5); color: #fff; }
+  .cta__mail:hover { border-color: #fff; }
+  .cta :global(:focus-visible) { outline-color: #fff; }
+  @media (max-width: 1040px) { .cta__art { opacity: .3; right: -140px; } }
+  @media (max-width: 640px) { .cta__actions :global(.btn) { width: 100%; } }
+</style>

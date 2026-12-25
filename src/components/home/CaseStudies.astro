@@ -1,0 +1,63 @@
+---
+// Renders only when real case studies are listed in src/data/company.ts
+import { caseStudies } from '../../data/company';
+---
+
+{caseStudies.length > 0 && (
+  <section id="work" class="section section--mist" aria-labelledby="work-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__title">
+          <span class="eyebrow">Selected work</span>
+          <h2 id="work-title" class="h2">Results, not just repos</h2>
+        </div>
+        <p class="lead" style="max-width: 420px">Real businesses running on software we built and still look after.</p>
+      </div>
+      <div class="work">
+        {caseStudies.map((c) => (
+          <article class="card work__card">
+            <div class:list={['work__media', `work__media--${c.panel}`]}>
+              <img src={c.logo} alt={`${c.client} logo`} loading="lazy" width="320" height="200" style={`height:${c.logoHeight}px;width:auto;max-width:100%;max-height:100%;object-fit:contain`} />
+            </div>
+            <div class="work__body">
+              <div class="work__tags">{c.tags.map((t) => <span class="tag">{t}</span>)}</div>
+              <h3 class="h3">{c.client}: {c.title}</h3>
+              <p class="work__summary">{c.summary}</p>
+              {c.metrics.length > 0 && (
+                <dl class="work__metrics">
+                  {c.metrics.map((m) => (
+                    <div><dt>{m.label}</dt><dd>{m.value}</dd></div>
+                  ))}
+                </dl>
+              )}
+              {c.website && (
+                <a class="work__link" href={c.website} target="_blank" rel="noopener">
+                  Visit {c.client}<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .work { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .work__card { overflow: hidden; display: flex; flex-direction: column; }
+  .work__media { height: 220px; display: flex; align-items: center; justify-content: center; padding: 28px; overflow: hidden; }
+  .work__media img { display: block; }
+  .work__media--light { background: var(--chip); }
+  .work__media--dark { background: var(--ink); }
+  .work__media--white { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .work__body { padding: 28px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .work__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .work__summary { font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .work__metrics { display: flex; gap: 28px; margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .work__metrics div { display: flex; flex-direction: column-reverse; }
+  .work__metrics dd { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 700; }
+  .work__metrics dt { font-size: 13px; color: var(--muted); }
+  .work__link { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; font-size: 15px; color: var(--ink); }
+  .work__metrics + .work__link { margin-top: 0; }
+</style>

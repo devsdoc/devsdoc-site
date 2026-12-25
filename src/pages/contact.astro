@@ -1,199 +1,114 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
-import PageBannerDynamic from '../components/PageBannerDynamic.astro';
-import ContactInfo from '../components/ContactInfo.astro';
-import ContactForm from '../components/ContactForm.astro';
-import CTA from '../components/CTA.astro';
-import Footer from '../components/Footer.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/studio/PageHero.astro';
+import BookButton from '../components/site/BookButton.astro';
+import ContactForm from '../components/site/ContactForm.astro';
+import Icon from '../components/site/Icon.astro';
+import { company, hasBookingUrl } from '../data/company';
+
+const whatsapp = `https://wa.me/${company.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent("Hello! I'm interested in your services.")}`;
+const a = company.address;
+const nextSteps = [
+  { title: 'We reply within 24 hours', text: 'A real person reads every enquiry and comes back with questions or a time to talk.' },
+  { title: 'A 30-minute call', text: 'We dig into your goals and constraints and give you honest advice, even if we are not the right fit.' },
+  { title: 'A written plan and fixed quote', text: 'Scope, milestones, timeline and price in writing. Nothing starts until you sign off.' },
+];
 ---
 
-<BaseLayout 
-  title="Contact DevsDoc | Free Software Development Consultation"
-  description="Get expert consultation on web development, mobile apps, data engineering, and AI solutions. Contact DevsDoc today for a free project consultation. Let's build something amazing."
-  keywords="contact devsdoc, software development consultation, web development quote, mobile app quote, AI consulting, cloud services contact, software development inquiry"
+<SiteLayout
+  title="Contact DevsDoc | Book a Free 30-Minute Project Call"
+  description="Tell us what you're building or fixing. Book a free 30-minute call or send an enquiry, and get a clear plan, timeline and price range. UK & US clients."
+  keywords="contact devsdoc, software development quote, AI MVP quote, app development consultation, hire developers UK, hire developers US"
   canonical="https://devsdoc.com/contact"
 >
-  <Navbar />
-  <PageBannerDynamic title="Contact Us" currentPage="Contact" />
+  <PageHero
+    compact
+    eyebrow="Contact"
+    title="Let's talk about"
+    accent="what you're building."
+    lead="Tell us a little about your project. You'll get a clear plan, timeline and price range, whether or not you hire us."
+    crumbs={[{ label: 'Contact' }]}
+  />
 
-  <ContactInfo />
-  {/* <ContactForm /> */}
-
-  <!-- Why Work With Us Start -->
-  <section class="section techwix-why-choose-us-section-02 section-padding" style="background-color: #f8f8f8; padding-top: 100px; padding-bottom: 70px;" aria-label="Why Work With DevsDoc">
-    <div class="container">
-      <div class="why-choose-us-wrap">
-        <header class="section-title text-center" style="margin-bottom: 60px;">
-          <p class="sub-title">Why Work With DevsDoc</p>
-          <h2 class="title">Your Trusted Technology Partner</h2>
-        </header>
-        <div class="row">
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Why Choose Us Start -->
-            <article class="single-why-choose-us text-center" style="margin-bottom: 40px; padding: 0 15px;">
-              <div class="choose-us-icon" style="margin-bottom: 25px;">
-                <img src="/assets/images/ser-icon9.png" alt="Expert Team Icon">
-              </div>
-              <div class="choose-us-content">
-                <h3 class="title" style="margin-bottom: 15px;">Expert Team</h3>
-                <p>Experienced developers skilled in modern web, mobile, AI, and cloud technologies.</p>
-              </div>
-            </article>
-            <!-- Single Why Choose Us End -->
-          </div>
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Why Choose Us Start -->
-            <article class="single-why-choose-us text-center" style="margin-bottom: 40px; padding: 0 15px;">
-              <div class="choose-us-icon" style="margin-bottom: 25px;">
-                <img src="/assets/images/ser-icon10.png" alt="Agile Approach Icon">
-              </div>
-              <div class="choose-us-content">
-                <h3 class="title" style="margin-bottom: 15px;">Agile Approach</h3>
-                <p>Fast, iterative development with continuous feedback and rapid deployment cycles.</p>
-              </div>
-            </article>
-            <!-- Single Why Choose Us End -->
-          </div>
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Why Choose Us Start -->
-            <article class="single-why-choose-us text-center" style="margin-bottom: 40px; padding: 0 15px;">
-              <div class="choose-us-icon" style="margin-bottom: 25px;">
-                <img src="/assets/images/ser-icon12.png" alt="Quality Focused Icon">
-              </div>
-              <div class="choose-us-content">
-                <h3 class="title" style="margin-bottom: 15px;">Quality Focused</h3>
-                <p>Rigorous testing, code reviews, and best practices ensure reliable solutions.</p>
-              </div>
-            </article>
-            <!-- Single Why Choose Us End -->
-          </div>
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Why Choose Us Start -->
-            <article class="single-why-choose-us text-center" style="margin-bottom: 40px; padding: 0 15px;">
-              <div class="choose-us-icon" style="margin-bottom: 25px;">
-                <img src="/assets/images/ser-icon11.png" alt="Long-term Support Icon">
-              </div>
-              <div class="choose-us-content">
-                <h3 class="title" style="margin-bottom: 15px;">Long-term Support</h3>
-                <p>We're with you beyond launch, providing maintenance and continuous improvement.</p>
-              </div>
-            </article>
-            <!-- Single Why Choose Us End -->
-          </div>
-        </div>
+  <section class="contact-band" aria-label="Contact options">
+    <div class="container contact">
+      <div class="contact__form">
+        <h2>Send us an enquiry</h2>
+        <ContactForm />
       </div>
+
+      <aside class="contact__aside" aria-label="Other ways to reach us">
+        <div class="reach reach--call">
+          <h2>Prefer to talk?</h2>
+          <p>{hasBookingUrl ? 'Pick a time that suits you for a free 30-minute call.' : 'Email us a few times that suit you and we will send an invite.'}</p>
+          <BookButton arrow variant="ink" class="reach__btn" />
+        </div>
+
+        <ul class="reach-list">
+          <li>
+            <a href={`mailto:${company.email}`}>
+              <Icon name="mail" size={22} />
+              <span><span class="reach-list__label">Email</span>{company.email}</span>
+            </a>
+          </li>
+          <li>
+            <a href={whatsapp} target="_blank" rel="noopener">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89A11.82 11.82 0 0 0 12.05 0zm0 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.88 9.88 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.88 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35z"/></svg>
+              <span><span class="reach-list__label">WhatsApp</span>{company.phone}</span>
+            </a>
+          </li>
+          <li>
+            <a href={company.phoneHref}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+              <span><span class="reach-list__label">Phone</span>{company.phone}</span>
+            </a>
+          </li>
+          <li class="reach-list__static">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span><span class="reach-list__label">Office</span>{a.street}, {a.locality}, {a.region} {a.postalCode}</span>
+          </li>
+        </ul>
+
+        <div class="next">
+          <h2>What happens next</h2>
+          <ol>
+            {nextSteps.map((s, i) => (
+              <li>
+                <span class="next__num">{i + 1}</span>
+                <div><strong>{s.title}</strong><p>{s.text}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </aside>
     </div>
   </section>
-  <!-- Why Work With Us End -->
+</SiteLayout>
 
-  <!-- Project Process Start -->
-  <section class="section techwix-project-section section-padding" style="padding-top: 100px; padding-bottom: 80px;" aria-label="Our Process">
-    <div class="container">
-      <div class="project-wrap">
-        <header class="section-title text-center" style="margin-bottom: 60px;">
-          <p class="sub-title">Our Process</p>
-          <h2 class="title">How We Work With You</h2>
-        </header>
-        <div class="row">
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Project Start -->
-            <article class="single-project text-center" style="margin-bottom: 40px; padding: 0 20px;">
-              <div class="project-number" style="width: 80px; height: 80px; line-height: 80px; border-radius: 50%; background: linear-gradient(135deg, #43BAFF 0%, #7141B1 100%); margin: 0 auto 30px; color: #fff; font-size: 36px; font-weight: 700;" aria-label="Step 1">
-                <span>01</span>
-              </div>
-              <div class="project-content">
-                <h3 class="title" style="font-size: 22px; margin-bottom: 15px; font-weight: 600;">Discovery</h3>
-                <p style="line-height: 1.7;">We listen to your needs, understand your goals, and analyze your requirements.</p>
-              </div>
-            </article>
-            <!-- Single Project End -->
-          </div>
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Project Start -->
-            <article class="single-project text-center" style="margin-bottom: 40px; padding: 0 20px;">
-              <div class="project-number" style="width: 80px; height: 80px; line-height: 80px; border-radius: 50%; background: linear-gradient(135deg, #43BAFF 0%, #7141B1 100%); margin: 0 auto 30px; color: #fff; font-size: 36px; font-weight: 700;" aria-label="Step 2">
-                <span>02</span>
-              </div>
-              <div class="project-content">
-                <h3 class="title" style="font-size: 22px; margin-bottom: 15px; font-weight: 600;">Strategy</h3>
-                <p style="line-height: 1.7;">We plan the architecture, tech stack, and roadmap for your solution.</p>
-              </div>
-            </article>
-            <!-- Single Project End -->
-          </div>
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Project Start -->
-            <article class="single-project text-center" style="margin-bottom: 40px; padding: 0 20px;">
-              <div class="project-number" style="width: 80px; height: 80px; line-height: 80px; border-radius: 50%; background: linear-gradient(135deg, #43BAFF 0%, #7141B1 100%); margin: 0 auto 30px; color: #fff; font-size: 36px; font-weight: 700;" aria-label="Step 3">
-                <span>03</span>
-              </div>
-              <div class="project-content">
-                <h3 class="title" style="font-size: 22px; margin-bottom: 15px; font-weight: 600;">Development</h3>
-                <p style="line-height: 1.7;">Our team builds your solution using agile sprints with regular updates.</p>
-              </div>
-            </article>
-            <!-- Single Project End -->
-          </div>
-          <div class="col-lg-3 col-md-6">
-            <!-- Single Project Start -->
-            <article class="single-project text-center" style="margin-bottom: 40px; padding: 0 20px;">
-              <div class="project-number" style="width: 80px; height: 80px; line-height: 80px; border-radius: 50%; background: linear-gradient(135deg, #43BAFF 0%, #7141B1 100%); margin: 0 auto 30px; color: #fff; font-size: 36px; font-weight: 700;" aria-label="Step 4">
-                <span>04</span>
-              </div>
-              <div class="project-content">
-                <h3 class="title" style="font-size: 22px; margin-bottom: 15px; font-weight: 600;">Launch & Support</h3>
-                <p style="line-height: 1.7;">We deploy, monitor, and provide ongoing support for continuous success.</p>
-              </div>
-            </article>
-            <!-- Single Project End -->
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <!-- Project Process End -->
+<style>
+  .contact-band { padding-bottom: var(--section-y); }
+  .contact { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .contact__form { background: var(--paper); border-radius: var(--radius-card); padding: clamp(24px, 3.5vw, 48px); display: flex; flex-direction: column; gap: 28px; }
+  .contact h2 { font-family: var(--font-display); font-weight: 500; font-size: 26px; letter-spacing: -0.02em; }
+  .contact__aside { display: flex; flex-direction: column; gap: 24px; }
 
-  <!-- Breadcrumb Schema -->
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://devsdoc.com"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Contact",
-        "item": "https://devsdoc.com/contact"
-      }
-    ]
-  })} />
-  
-  <!-- ContactPage Schema -->
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "name": "Contact DevsDoc",
-    "description": "Contact DevsDoc for software development consultation",
-    "url": "https://devsdoc.com/contact",
-    "mainEntity": {
-      "@type": "Organization",
-      "name": "DevsDoc",
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "+44-7769-222161",
-        "contactType": "Customer Service",
-        "email": "contact@devsdoc.com",
-        "availableLanguage": "English"
-      }
-    }
-  })} />
+  .reach--call { background: var(--cobalt); color: #fff; border-radius: var(--radius-card); padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+  .reach--call p { color: #e3e7ff; line-height: 1.6; }
+  .reach--call :global(.reach__btn) { align-self: flex-start; margin-top: 6px; }
 
-  <CTA />
-  <Footer />
-</BaseLayout>
+  .reach-list { background: var(--paper); border-radius: var(--radius-card); overflow: hidden; }
+  .reach-list li + li { border-top: 1px solid var(--line); }
+  .reach-list a, .reach-list__static { display: flex; align-items: center; gap: 16px; padding: 20px 24px; color: var(--ink); text-decoration: none; }
+  .reach-list svg { flex-shrink: 0; color: var(--cobalt); }
+  .reach-list a:hover { background: #f1f3ff; }
+  .reach-list a > span, .reach-list__static > span { display: flex; flex-direction: column; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .reach-list__label { font-size: 13px; font-weight: 400; color: var(--muted); }
+
+  .next { background: var(--ink); color: var(--on-ink); border-radius: var(--radius-card); padding: 32px; display: flex; flex-direction: column; gap: 22px; }
+  .next ol { display: flex; flex-direction: column; gap: 22px; }
+  .next li { display: flex; gap: 16px; }
+  .next__num { width: 30px; height: 30px; border-radius: 8px; background: var(--cobalt); color: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .next p { font-size: 15px; color: var(--on-ink-2); line-height: 1.55; margin-top: 4px; }
+
+  @media (max-width: 960px) { .contact { grid-template-columns: minmax(0, 1fr); } }
+</style>

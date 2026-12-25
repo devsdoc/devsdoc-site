@@ -1,0 +1,77 @@
+---
+import { stats, caseStudies } from '../../data/company';
+import BookButton from '../site/BookButton.astro';
+import Stack from './Stack.astro';
+
+const secondary = caseStudies.length
+  ? { href: '#work', label: 'See our work' }
+  : { href: '#services', label: 'See what we do' };
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <p class="hero__kicker">AI-native product studio · UK &amp; US</p>
+        <h1 id="hero-title" class="hero__title">
+          We build <em>AI-powered</em> products. <span>And fix the ones that broke.</span>
+        </h1>
+        <p class="hero__lead">
+          Launch an MVP in weeks, add AI to the product you already have, or rescue an app that's struggling in
+          production. Senior engineers, fixed scope, working your hours.
+        </p>
+        <div class="hero__actions">
+          <BookButton arrow />
+          <a class="btn btn--outline" href={secondary.href}>{secondary.label}</a>
+        </div>
+      </div>
+      <Stack />
+    </div>
+
+    <dl class="stats">
+      <div><dt>Projects delivered</dt><dd data-count={stats.projectsDelivered}>{stats.projectsDelivered}</dd></div>
+      <div><dt>Clients served</dt><dd data-count={stats.clients}>{stats.clients}</dd></div>
+      <div><dt>Years shipping software</dt><dd data-count={stats.yearsExperience}>{stats.yearsExperience}</dd></div>
+      <div><dt>To a launch-ready MVP</dt><dd class="stats__text">2–8 weeks</dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .hero { padding: clamp(24px, 4vw, 48px) 0 0; position: relative; }
+  .hero::before {
+    content: ''; position: absolute; inset: -80px 0 0; pointer-events: none;
+    background-image: radial-gradient(#b7bdca 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(60% 70% at 78% 42%, #000, transparent);
+    mask-image: radial-gradient(60% 70% at 78% 42%, #000, transparent);
+  }
+  .hero > .container { position: relative; }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .hero__copy { display: flex; flex-direction: column; gap: 32px; }
+  .hero__kicker { font-family: var(--font-mono); font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+  .hero__kicker::before { content: ''; width: 32px; height: 2px; background: var(--cobalt); }
+  .hero__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(42px, 5.1vw, 74px); line-height: 1; letter-spacing: -0.045em; }
+  .hero__title em { font-style: normal; white-space: nowrap; }
+  .hero__title span { display: block; color: var(--cobalt); margin-top: .12em; }
+  .hero__lead { font-size: 18px; line-height: 1.65; color: var(--muted); max-width: 520px; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(48px, 6vw, 80px) 0 0; background: var(--paper); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+  .stats div { display: flex; flex-direction: column-reverse; gap: 6px; padding: 32px 28px; border-left: 1px solid var(--line); }
+  .stats div:first-child { border-left: 0; }
+  .stats dd { margin: 0; font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 48px); font-weight: 500; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stats dd[data-count]::after { content: '+'; color: var(--cobalt); }
+  .stats dt { font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 960px) {
+    .hero__grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats div:nth-child(3) { border-left: 0; }
+    .stats div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 640px) {
+    .hero__actions :global(.btn) { flex: 1 1 100%; }
+    .stats div { padding: 24px 20px; }
+  }
+</style>

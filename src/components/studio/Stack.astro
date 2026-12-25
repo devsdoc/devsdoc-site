@@ -1,0 +1,170 @@
+---
+// An exploded, isometric view of a software product: one slab per capability page.
+interface Props {
+  /** Capability layer to keep highlighted, e.g. on its own page */
+  active?: 'web' | 'mobile' | 'data' | 'cloud';
+}
+const { active } = Astro.props;
+
+const S = 220; // slab side
+const T = 12; // slab thickness
+const CX = 200;
+const GAP = 124;
+const W = 190.5; // S * cos(30deg)
+
+const layers = [
+  { id: 'web', label: 'Web apps', note: 'React, Node.js', href: '/web-application' },
+  { id: 'mobile', label: 'Mobile apps', note: 'iOS and Android', href: '/mobile-application' },
+  { id: 'data', label: 'Data & AI', note: 'Pipelines, LLMs', href: '/data-engineering' },
+  { id: 'cloud', label: 'Cloud & DevOps', note: 'AWS, CI/CD', href: '/cloud-devops' },
+].map((l, i) => {
+  const y = 14 + i * GAP;
+  return {
+    ...l,
+    i,
+    top: `M${CX} ${y} L${CX + W} ${y + S / 2} L${CX} ${y + S} L${CX - W} ${y + S / 2} Z`,
+    left: `M${CX - W} ${y + S / 2} L${CX} ${y + S} v${T} L${CX - W} ${y + S / 2 + T} Z`,
+    right: `M${CX} ${y + S} L${CX + W} ${y + S / 2} v${T} L${CX} ${y + S + T} Z`,
+    // maps flat 0..220 coordinates onto the slab's top face
+    plane: `matrix(0.866 0.5 -0.866 0.5 ${CX} ${y})`,
+    anchor: ((y + S / 2) / 630) * 100,
+  };
+});
+---
+
+<div class:list={['stack', { 'has-active': active }]} data-stack data-active={active}>
+  <svg class="stack__art" viewBox="0 0 400 630" aria-hidden="true">
+    <g class="stack__rails">
+      <path d={`M${CX - W} 124 V496`} />
+      <path d={`M${CX + W} 124 V496`} />
+      <path d={`M${CX} 234 V606`} />
+    </g>
+    {[...layers].reverse().map((l) => (
+      <g class="slab-drop" style={`--i:${3 - l.i}`}>
+        <a href={l.href} class:list={['slab', { 'is-active': l.id === active }]} data-layer={l.id} tabindex="-1">
+          <path class="slab__left" d={l.left} />
+          <path class="slab__right" d={l.right} />
+          <path class="slab__top" d={l.top} />
+          <g transform={l.plane} class="slab__art">
+            {l.id === 'web' && (
+              <>
+                <rect x="22" y="22" width="176" height="176" rx="10" />
+                <path d="M22 50 H198" />
+                <circle cx="36" cy="36" r="4" class="fill" />
+                <circle cx="50" cy="36" r="4" />
+                <circle cx="64" cy="36" r="4" />
+                <rect x="36" y="64" width="44" height="120" rx="6" />
+                <rect x="92" y="64" width="92" height="52" rx="6" class="fill" />
+                <rect x="92" y="128" width="40" height="56" rx="6" />
+                <rect x="144" y="128" width="40" height="56" rx="6" />
+              </>
+            )}
+            {l.id === 'mobile' && (
+              <>
+                <rect x="32" y="40" width="64" height="140" rx="12" />
+                <rect x="124" y="40" width="64" height="140" rx="12" />
+                <path d="M52 52 H76 M144 52 H168" />
+                <rect x="42" y="66" width="44" height="44" rx="6" class="fill" />
+                <path d="M42 126 H86 M42 140 H74 M134 76 H178 M134 92 H178 M134 108 H162" />
+                <rect x="134" y="140" width="44" height="22" rx="11" class="fill" />
+                <path d="M96 110 H124" stroke-dasharray="3 5" />
+              </>
+            )}
+            {l.id === 'data' && (
+              <>
+                <path d="M46 60 L110 110 L46 160 M110 110 L174 70 M110 110 L174 150 M46 60 L174 70 M46 160 L174 150" />
+                <circle cx="46" cy="60" r="11" />
+                <circle cx="46" cy="160" r="11" />
+                <circle cx="174" cy="70" r="11" />
+                <circle cx="174" cy="150" r="11" />
+                <circle cx="110" cy="110" r="22" class="fill" />
+              </>
+            )}
+            {l.id === 'cloud' && (
+              <>
+                {[34, 94, 154].map((x) => (
+                  <>
+                    <rect x={x} y="54" width="34" height="112" rx="6" />
+                    <path d={`M${x + 8} 74 H${x + 26} M${x + 8} 90 H${x + 26} M${x + 8} 106 H${x + 26}`} />
+                    <circle cx={x + 17} cy="146" r="4" class="fill" />
+                  </>
+                ))}
+                <path d="M68 110 H94 M128 110 H154" stroke-dasharray="3 5" />
+              </>
+            )}
+          </g>
+        </a>
+      </g>
+    ))}
+  </svg>
+
+  <ul class="stack__labels">
+    {layers.map((l) => (
+      <li style={`--y:${l.anchor}%; --i:${l.i}`}>
+        <a href={l.href} data-layer={l.id} class:list={{ 'is-active': l.id === active }} aria-current={l.id === active ? 'page' : undefined}>
+          <strong>{l.label}</strong>
+          <span>{l.note}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  const stack = document.querySelector<HTMLElement>('[data-stack]');
+  if (stack) {
+    const items = stack.querySelectorAll<Element>('[data-layer]');
+    const resting = stack.dataset.active ?? null;
+    const setActive = (id: string | null) => {
+      stack.classList.toggle('has-active', id !== null);
+      items.forEach((el) => el.classList.toggle('is-active', el.getAttribute('data-layer') === id));
+    };
+    items.forEach((el) => {
+      const id = el.getAttribute('data-layer');
+      el.addEventListener('pointerenter', () => setActive(id));
+      el.addEventListener('pointerleave', () => setActive(resting));
+      el.addEventListener('focus', () => setActive(id));
+      el.addEventListener('blur', () => setActive(resting));
+    });
+  }
+</script>
+
+<style>
+  .stack { display: grid; grid-template-columns: minmax(0, 400px) 140px; gap: 20px; justify-content: end; position: relative; }
+  .stack__art { width: 100%; height: auto; overflow: visible; }
+  .stack__rails path { fill: none; stroke: #aeb5c4; stroke-width: 1; stroke-dasharray: 2 6; animation: flow 1.6s linear infinite; }
+
+  .slab-drop { animation: drop .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * .13s + .15s); }
+  .slab { cursor: pointer; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .slab__top { fill: #fff; stroke: #c3c9d6; transition: fill .3s; }
+  .slab__left { fill: #cfd4de; transition: fill .3s; }
+  .slab__right { fill: #b9c0ce; transition: fill .3s; }
+  .slab__art { fill: none; stroke: #39414f; stroke-width: 1.6; transition: stroke .3s; }
+  .slab__art :global(.fill) { fill: var(--cobalt-soft); transition: fill .3s; }
+
+  .slab.is-active { transform: translateY(-14px); }
+  .slab.is-active .slab__top { fill: var(--cobalt); stroke: var(--cobalt); }
+  .slab.is-active .slab__left { fill: var(--cobalt-deep); }
+  .slab.is-active .slab__right { fill: #14238f; }
+  .slab.is-active .slab__art { stroke: #fff; }
+  .slab.is-active .slab__art :global(.fill) { fill: rgba(255, 255, 255, .28); }
+
+  .stack__labels { position: relative; }
+  .stack__labels li { position: absolute; top: var(--y); left: 0; right: 0; transform: translateY(-50%); animation: fade .6s ease both; animation-delay: calc(var(--i) * .12s + .7s); }
+  .stack__labels a { display: flex; flex-direction: column; gap: 2px; text-decoration: none; padding: 8px 0 8px 14px; border-left: 2px solid #b9c0ce; transition: border-color .2s; }
+  .stack__labels strong { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+  .stack__labels span { font-size: 13px; color: var(--muted); }
+  .stack__labels a.is-active { border-left-color: var(--cobalt); }
+  .stack__labels a.is-active strong { color: var(--cobalt); }
+
+  @keyframes drop { from { opacity: 0; transform: translateY(-48px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+
+  @media (max-width: 640px) {
+    .stack { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+    .stack__art { max-width: 320px; margin: 0 auto; }
+    .stack__labels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .stack__labels li { position: static; transform: none; }
+  }
+</style>

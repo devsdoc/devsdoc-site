@@ -1,0 +1,78 @@
+---
+// Intro for inner pages. An optional "art" slot sits to the right on wide screens.
+interface Crumb { label: string; href?: string }
+interface Props {
+  eyebrow?: string;
+  title: string;
+  accent?: string; // second part of the title, shown in cobalt
+  lead?: string;
+  crumbs?: Crumb[];
+  compact?: boolean;
+}
+const { eyebrow, title, accent, lead, crumbs = [], compact = false } = Astro.props;
+const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
+const hasArt = Astro.slots.has('art');
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, 'https://devsdoc.com').href } : {}),
+  })),
+};
+---
+
+<section class:list={['phero', { 'phero--compact': compact, 'phero--art': hasArt }]} aria-labelledby="page-title">
+  <div class="container phero__grid">
+    <div class="phero__copy">
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          {trail.map((c, i) => (
+            <li>
+              {c.href && i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      {eyebrow && <p class="phero__kicker">{eyebrow}</p>}
+      <h1 id="page-title" class="phero__title">
+        {title}{accent && <> <span>{accent}</span></>}
+      </h1>
+      {lead && <p class="phero__lead">{lead}</p>}
+      {Astro.slots.has('default') && <div class="phero__actions"><slot /></div>}
+    </div>
+    {hasArt && <slot name="art" />}
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<style>
+  .phero { position: relative; padding: clamp(32px, 5vw, 72px) 0 clamp(72px, 8vw, 112px); }
+  .phero--compact { padding-bottom: clamp(48px, 5vw, 72px); }
+  .phero::before {
+    content: ''; position: absolute; inset: -80px 0 0; pointer-events: none;
+    background-image: radial-gradient(#b7bdca 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(60% 80% at 82% 40%, #000, transparent);
+    mask-image: radial-gradient(60% 80% at 82% 40%, #000, transparent);
+  }
+  .phero__grid { position: relative; }
+  .phero--art .phero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .phero__copy { display: flex; flex-direction: column; gap: 28px; max-width: 920px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--muted); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; color: #9aa2b3; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--cobalt); }
+  .crumbs [aria-current] { color: var(--ink); }
+  .phero__kicker { font-family: var(--font-mono); font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+  .phero__kicker::before { content: ''; width: 32px; height: 2px; background: var(--cobalt); }
+  .phero__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(40px, 5vw, 72px); line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+  .phero--compact .phero__title { font-size: clamp(36px, 4.4vw, 60px); }
+  .phero__title span { color: var(--cobalt); }
+  .phero__lead { font-size: 18px; line-height: 1.65; color: var(--muted); max-width: 620px; }
+  .phero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 960px) { .phero--art .phero__grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .phero__actions :global(.btn) { flex: 1 1 100%; } }
+</style>

@@ -1,0 +1,79 @@
+---
+import { company, services, caseStudies } from '../../data/company';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+const a = company.address;
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__cols">
+      <div class="footer__brand">
+        <img src="/dd-logo.png" alt="DevsDoc" width="145" height="28" style="align-self:flex-start" />
+        <p>AI-native product studio. We build new products and heal the ones that need it.</p>
+        <a class="footer__social" href={company.linkedin} target="_blank" rel="noopener" aria-label="DevsDoc on LinkedIn">
+          <Icon name="linkedin" size={18} />
+        </a>
+      </div>
+
+      <nav aria-label="Services" class="footer__col">
+        <span class="footer__head">Services</span>
+        {services.map((s) => <a href="/#services">{s.title}</a>)}
+      </nav>
+
+      <nav aria-label="Capabilities" class="footer__col">
+        <span class="footer__head">Capabilities</span>
+        <a href="/web-application">Web applications</a>
+        <a href="/mobile-application">Mobile apps</a>
+        <a href="/data-engineering">Data engineering &amp; AI</a>
+        <a href="/cloud-devops">Cloud &amp; DevOps</a>
+      </nav>
+
+      <nav aria-label="Company" class="footer__col">
+        <span class="footer__head">Company</span>
+        {caseStudies.length > 0 && <a href="/#work">Case studies</a>}
+        <a href="/#process">How we work</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+
+      <div class="footer__col">
+        <span class="footer__head">Contact</span>
+        <a href={`mailto:${company.email}`}>{company.email}</a>
+        <a href={company.phoneHref}>{company.phone}</a>
+        <address>{a.street}, {a.locality}<br />{a.region} {a.postalCode}</address>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© {year} {company.name}. All rights reserved.</span>
+      <a href="/privacy-policy">Privacy policy</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--ink); color: var(--on-ink); }
+  .footer__inner { padding-top: 72px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 48px; }
+  .footer__cols { display: flex; flex-wrap: wrap; gap: 40px 48px; justify-content: space-between; }
+  .footer__brand { flex: 1 1 260px; max-width: 320px; display: flex; flex-direction: column; gap: 18px; }
+  .footer__brand img { height: 28px; width: auto; align-self: flex-start; }
+  .footer__brand p { font-size: 15px; line-height: 1.6; color: var(--muted-dark); }
+  .footer__social {
+    display: inline-flex; width: 44px; height: 44px; border: 1px solid #2a3550; border-radius: 12px;
+    align-items: center; justify-content: center; color: var(--muted-dark);
+  }
+  .footer__col { display: flex; flex-direction: column; gap: 0; font-size: 15px; min-width: 150px; }
+  .footer__head { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-dark); margin-bottom: 8px; }
+  .footer a { color: var(--muted-dark); text-decoration: none; }
+  .footer__col a { padding: 10px 0; }
+  .footer__bottom a { padding: 12px 0; }
+  .footer a:hover { color: #fff; }
+  .footer address { font-style: normal; color: var(--muted-dark); line-height: 1.6; padding-top: 6px; }
+  .footer__bottom {
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;
+    padding-top: 28px; border-top: 1px solid #1f2940; font-size: 14px; color: var(--muted-dark);
+  }
+</style>
